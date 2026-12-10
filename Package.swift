@@ -7,7 +7,7 @@ let package = Package(
   platforms: [.macOS(.v14)],
   products: [
     .executable(
-      name: "concurreny",
+      name: "concurrency",
       targets: [
         "Concurrency"
       ]

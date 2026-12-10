@@ -3,11 +3,12 @@
 
 | Command | Experiment |
 | --- | --- |
-| `swift run Concurrency gcd` | DispatchQueue and DispatchGroup with 100 blocking operations |
-| `swift run Concurrency async` | TaskGroup with 100 suspending operations |
-| `swift run Concurrency blocking` | TaskGroup with 100 blocking operations and thread IDs |
-| `swift run Concurrency isolation` | MainActor, nonisolated async, caller isolation, and @concurrent |
-
+| `swift run concurrency gcd` | DispatchQueue and DispatchGroup with 100 blocking operations |
+| `swift run concurrency async` | TaskGroup with 100 suspending operations |
+| `swift run concurrency blocking` | TaskGroup with 100 blocking operations and thread IDs |
+| `swift run concurrency isolation` | MainActor, nonisolated async, caller isolation, and @concurrent |
+| `swift run concurrency async_sequence`   | An example of confirming `AsyncSequence` and `AsyncIteratorProtocol`  |
+ 
 Compare the first three experiments in separate runs. GCD can compensate for blocked workers; Swift's cooperative executor normally uses a limited pool. Task.sleep suspends instead of blocking, so the 100 tasks can finish in roughly one second. The observed GCD limit of 64 is not a guaranteed API contract.
 
 Blocking calls are intentional demonstrations, not production patterns.

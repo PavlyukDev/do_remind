@@ -13,6 +13,8 @@ case "blocking":
   await testAsyncBlocking()
 case "isolation":
   await testActorIsolation()
+case "async_sequence":
+  try await testAsyncWriter()
 default:
   print("Usage: swift run Concurrency [gcd|async|blocking|isolation]")
 }
