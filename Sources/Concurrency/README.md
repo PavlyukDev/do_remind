@@ -28,3 +28,6 @@ swift run -Xswiftc -enable-upcoming-feature -Xswiftc NonisolatedNonsendingByDefa
 ```
 
 Alternatively, uncomment the upcoming feature in Package.swift. With it enabled, doWork inherits MainActor in this experiment. Explicit nonisolated(nonsending) inherits the caller with either setting; @concurrent switches to the generic executor.
+
+## Gotchas
+- You can only schedule a Timer on the main thread 🙀
