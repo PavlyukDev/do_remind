@@ -11,6 +11,10 @@ let package = Package(
       targets: [
         "Concurrency"
       ]
+    ),
+    .library(
+      name: "algorithms",
+      targets: ["algorithms"]
     )
   ],
   targets: [
@@ -21,6 +25,8 @@ let package = Package(
         // Uncomment to test Swift 6.2 caller-actor inheritance:
         // .enableUpcomingFeature("NonisolatedNonsendingByDefault")
       ]
-    )
+    ),
+    .target(name: "algorithms", path: "Sources/Algorithms"),
+    .testTarget(name: "AlgorithmsTests", dependencies: ["algorithms"])
   ]
 )
