@@ -131,3 +131,26 @@ class GroupAnagrams {
         return letterTable
     }
 }
+
+
+//424. Longest Repeating Character Replacement — Medium
+class  LongestRepeatingCharacterReplacement {
+  func characterReplacement(_ s: String, _ k: Int) -> Int {
+    var letters: [Int] = .init(repeating: 0, count: 26)
+    let A = UInt8(ascii: "A")
+    let chars = Array(s.utf8)
+    var left = 0
+    var res = 0
+    for (index, val) in s.utf8.enumerated() {
+      letters[Int(val-A)] += 1
+
+      while index - left + 1 - letters.max()! > k {
+        letters[Int(chars[left] - A)] -= 1
+        left += 1
+      }
+      res = max(index - left + 1, res)
+    }
+
+    return res
+  }
+}
