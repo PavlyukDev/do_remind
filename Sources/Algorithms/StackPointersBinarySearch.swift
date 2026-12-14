@@ -46,3 +46,31 @@ class ThreeSum {
     return Array(res)
   }
 }
+
+// 875: Koko Eating Bananas
+class KokoEatingBananas {
+  func minEatingSpeed(_ piles: [Int], _ h: Int) -> Int {
+    var left = 1
+    var right = piles.max()!
+    var res = right
+
+    while left <= right {
+      let mid = left + (right - left) / 2
+
+      let hours = piles.reduce(Int(0)) { res, p in
+        return res + (p + mid - 1) / mid
+      }
+      if hours > h {
+        left = mid + 1
+      } else {
+        right = mid - 1
+      }
+      if hours <= h {
+        res = mid
+      }
+
+    }
+
+    return res
+  }
+}

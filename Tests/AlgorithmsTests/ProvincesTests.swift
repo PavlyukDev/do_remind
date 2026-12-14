@@ -2,6 +2,12 @@ import Testing
 @testable import algorithms
 
 @Test
+func kokoEatingBananas() {
+  let output = KokoEatingBananas().minEatingSpeed([30,11,23,4,20], 5)
+  #expect(output == 30)
+}
+
+@Test
 func threeSum() {
   let output = ThreeSum().threeSum([-1,0,1,2,-1,-4])
   #expect(output == [[-1,-1,2],[-1,0,1]])
