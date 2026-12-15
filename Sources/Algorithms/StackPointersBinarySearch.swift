@@ -74,3 +74,59 @@ class KokoEatingBananas {
     return res
   }
 }
+
+// 33. Search in Rotated Sorted Array
+class SearchRotatedSortedArray {
+  func search(_ nums: [Int], _ target: Int) -> Int {
+    var left = 0
+    var right = nums.count - 1
+
+    while left <= right {
+      let mid = left + (right-left) / 2
+      if nums[mid] == target {
+        return mid
+      }
+
+      if nums[left] <= nums[mid] {
+        if target < nums[mid] && target >= nums[left]  {
+          right = mid - 1
+        } else {
+          left = mid + 1
+        }
+      } else {
+        if target > nums[mid] && target <= nums[right]  {
+          left = mid + 1
+        } else {
+          right = mid - 1
+        }
+      }
+    }
+    return -1
+  }
+}
+
+
+// 611. Valid Triangle Number
+class ValidTriangleNumber {
+  func triangleNumber(_ nums: [Int]) -> Int {
+    guard nums.count >= 3 else { return 0 }
+    var res = 0
+    let sortedNums = nums.sorted(by: >)
+
+    for (index, num) in sortedNums.enumerated() {
+      var left = index + 1
+      var right = nums.count - 1
+      while left < right {
+        let sum = sortedNums[left] + sortedNums[right]
+        if sum > num {
+          res += right - left
+          left += 1
+        } else {
+          right -= 1
+        }
+      }
+    }
+
+    return res
+  }
+}
