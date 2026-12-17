@@ -8,6 +8,8 @@
 | `swift run concurrency blocking` | TaskGroup with 100 blocking operations and thread IDs |
 | `swift run concurrency isolation` | MainActor, nonisolated async, caller isolation, and @concurrent |
 | `swift run concurrency async_sequence`   | An example of confirming `AsyncSequence` and `AsyncIteratorProtocol`  |
+| `swift run concurrency cooperative_pool`  | An example of Cooperative pool in swift concurrency, or why task order for an actor is not always the same [more](./ActorExecutionOrdering.md) |
+| `swift run concurrency cooperative_pool_global_actor` | An example of Cooperative pool in swift concurrency but with a global actor [more](./ActorExecutionOrdering.md) |
  
 Compare the first three experiments in separate runs. GCD can compensate for blocked workers; Swift's cooperative executor normally uses a limited pool. Task.sleep suspends instead of blocking, so the 100 tasks can finish in roughly one second. The observed GCD limit of 64 is not a guaranteed API contract.
 
