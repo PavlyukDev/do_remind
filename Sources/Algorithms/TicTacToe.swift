@@ -97,3 +97,83 @@ class TicTacToe {
     return state ? player : 0
   }
 }
+
+//Extend your implementation to support a configurable winning line length
+
+//A player wins when they have at least winCount consecutive marks horizontally, vertically, or diagonally, anywhere on the board.
+//
+//For example, with n = 5 and winCount = 3:
+//O O . . .
+//. . . . .
+//. X X X .
+//. . . . .
+//. . . . .
+//
+//Player 1 wins, even though the entire row is not occupied.
+//
+//Additional constraint: 1 <= winCount <= n.
+//
+
+class TicTacToeCustomWinCount {
+  private var board: [[Int]]
+  private let winCount: Int
+  init(_ n: Int, _ winCount: Int) {
+    self.winCount = winCount
+    board = .init(
+      repeating:
+          .init(
+            repeating: 0,
+            count: n
+          ),
+      count: n
+    )
+  }
+
+  func countConsecutive(_ row: Int, _ col: Int, rowOffset: Int, colOffset: Int, player: Int) -> Int {
+    var currentRow = row + rowOffset
+    var currentColumn = col + colOffset
+    var count = 0
+
+    while currentRow >= 0 && currentRow < board.count
+            && currentColumn >= 0 && currentColumn < board.count
+            && board[currentRow][currentColumn] == player {
+
+      count += 1
+      currentRow += rowOffset
+      currentColumn += colOffset
+    }
+
+    return count
+  }
+
+
+  func move(_ row: Int, _ col: Int, _ player: Int) -> Int {
+    board[row][col] = player
+    let leftRow = countConsecutive(row, col, rowOffset: 0, colOffset: 1, player: player)
+    let rightRow = countConsecutive(row, col, rowOffset: 0, colOffset: -1, player: player)
+    let rowTotal = leftRow + rightRow + 1
+
+    if rowTotal >= winCount { return player }
+
+    let leftCol = countConsecutive(row, col, rowOffset: 1, colOffset: 0, player: player)
+    let rightCol = countConsecutive(row, col, rowOffset: -1, colOffset: 0, player: player)
+    let colTotal = leftCol + rightCol + 1
+
+    if colTotal >= winCount { return player }
+
+    let topDiagonal = countConsecutive(row, col, rowOffset: 1, colOffset: 1, player: player)
+    let bottomDiagonal = countConsecutive(row, col, rowOffset: -1, colOffset: -1, player: player)
+    let diagonal = topDiagonal + bottomDiagonal + 1
+
+    if diagonal >= winCount { return player }
+
+    let topAntiDiagonal = countConsecutive(row, col, rowOffset: 1, colOffset: -1, player: player)
+    let bottomAntiDiagonal = countConsecutive(row, col, rowOffset: -1, colOffset: 1, player: player)
+    let antiDiagonal = topAntiDiagonal + bottomAntiDiagonal + 1
+
+    if antiDiagonal >= winCount { return player }
+
+    return 0
+
+  }
+}
