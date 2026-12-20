@@ -26,7 +26,14 @@ let package = Package(
         // .enableUpcomingFeature("NonisolatedNonsendingByDefault")
       ]
     ),
-    .target(name: "algorithms", path: "Sources/Algorithms"),
-    .testTarget(name: "AlgorithmsTests", dependencies: ["algorithms"])
+    .target(
+      name: "algorithms",
+      path: "Sources/Algorithms",
+      swiftSettings: [
+          .enableUpcomingFeature("StrictConcurrency")
+        ]
+    ),
+    .testTarget(name: "AlgorithmsTests", dependencies: ["algorithms"]),
+    .testTarget(name: "ConcurrencyTests", dependencies: ["Concurrency"])
   ]
 )
