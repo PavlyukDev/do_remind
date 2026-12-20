@@ -31,3 +31,37 @@ func testActorIsolation() async {
     logThread("Finished")
   }.value
 }
+
+actor Network {
+  func letsDoIt() {
+    logThread("Let's do it from the network")
+  }
+}
+
+@MainActor
+class MyClass {
+  let network = Network()
+  func testThread() {
+    Task {
+      logThread("I am on")
+      try? await letsWait()
+      letsWaitOnMain()
+      await network.letsDoIt()
+    }
+  }
+
+  func letsWait() async throws {
+    logThread("I am spleeping on")
+    // DOESN'T BLOCK MAIN THREAD!!!
+    try await Task.sleep(for: .seconds(1))
+    logThread("I woke up spleeping on")
+  }
+
+
+  func letsWaitOnMain() {
+    logThread("I am spleeping on")
+    // DO BLOCK MAIN THREAD!!!
+    Thread.sleep(forTimeInterval: 1)
+    logThread("I woke up spleeping on")
+  }
+}
