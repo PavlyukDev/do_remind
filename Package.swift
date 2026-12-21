@@ -15,6 +15,10 @@ let package = Package(
     .library(
       name: "algorithms",
       targets: ["algorithms"]
+    ),
+    .library(
+      name: "design",
+      targets: ["design"]
     )
   ],
   targets: [
@@ -33,7 +37,14 @@ let package = Package(
           .enableUpcomingFeature("StrictConcurrency")
         ]
     ),
+    .target(
+      name: "design",
+      path: "Sources/DesignTasks",
+      swiftSettings: [
+        .swiftLanguageMode(.v6),
+      ]
+    ),
     .testTarget(name: "AlgorithmsTests", dependencies: ["algorithms"]),
-    .testTarget(name: "ConcurrencyTests", dependencies: ["Concurrency"])
+    .testTarget(name: "DesignTasksTests", dependencies: ["design"])
   ]
 )

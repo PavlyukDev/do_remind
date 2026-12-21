@@ -7,13 +7,13 @@
 
 import Testing
 import Foundation
-@testable import Concurrency
+@testable import design
 
 actor AuthAPIMock: AuthAPI {
   var refreshTokenCount: Int = 0
   var refreshTokenArgs: [String] = []
-  var _refreshToken: Concurrency.AuthToken?
-  var refreshTokenReturn: Concurrency.AuthToken {
+  var _refreshToken: design.AuthToken?
+  var refreshTokenReturn: design.AuthToken {
     return _refreshToken ?? AuthToken(
       accessToken: UUID().uuidString,
       refreshToken: UUID().uuidString,
@@ -21,13 +21,13 @@ actor AuthAPIMock: AuthAPI {
     )
   }
   var suspendRequests: Bool = false
-  private var waiters: [CheckedContinuation<Concurrency.AuthToken, Never>] = []
+  private var waiters: [CheckedContinuation<design.AuthToken, Never>] = []
 
-  init(refreshTokenReturn: Concurrency.AuthToken? = nil) {
+  init(refreshTokenReturn: design.AuthToken? = nil) {
     self._refreshToken = refreshTokenReturn
   }
 
-  func refreshToken(_ refreshToken: String) async throws -> Concurrency.AuthToken {
+  func refreshToken(_ refreshToken: String) async throws -> design.AuthToken {
     refreshTokenCount += 1
     refreshTokenArgs.append(refreshToken)
 
