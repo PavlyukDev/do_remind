@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
   name: "do_remind",
-  platforms: [.macOS(.v14)],
+  platforms: [.macOS(.v14), .iOS(.v26)],
   products: [
     .executable(
       name: "concurrency",
@@ -19,6 +19,10 @@ let package = Package(
     .library(
       name: "design",
       targets: ["design"]
+    ),
+    .library(
+      name: "SwiftUIExamples",
+      targets: ["SwiftUIExamples"]
     )
   ],
   targets: [
@@ -44,6 +48,7 @@ let package = Package(
         .swiftLanguageMode(.v6),
       ]
     ),
+    .target(name: "SwiftUIExamples", path: "Sources/SwiftUI"),
     .testTarget(name: "AlgorithmsTests", dependencies: ["algorithms"]),
     .testTarget(name: "DesignTasksTests", dependencies: ["design"])
   ]
