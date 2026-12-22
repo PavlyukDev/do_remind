@@ -5,6 +5,7 @@
 //  Created by Vitalii Pavliuk on 20.12.26.
 //
 
+import Combine
 import Foundation
 
 protocol AuthAPI: Sendable {
@@ -173,5 +174,112 @@ actor TokenManagerCancelableImpl: TokenManager {
       }
     }
     self.refreshTask = refreshTask
+  }
+}
+
+protocol AuthAPIGCD: Sendable {
+  func refreshToken(_ token: String, completion: @escaping @Sendable (Result<AuthToken, Error>) -> Void)
+}
+
+protocol TokenManagerGCD: Sendable {
+  func validAccessToken(completion: @escaping @Sendable (Result<String, Error>) -> Void)
+}
+
+// The serial queue owns all mutable state.
+final class TokenManagerGCDImpl: TokenManagerGCD, @unchecked Sendable {
+  private let queue = DispatchQueue(label: "TokenManagerGCDImpl")
+  private let api: any AuthAPIGCD
+  private var authToken: AuthToken?
+  private var waiters: [@Sendable (Result<String, Error>) -> Void] = []
+
+  init(api: any AuthAPIGCD, authToken: AuthToken? = nil) {
+    self.api = api
+    self.authToken = authToken
+  }
+
+  func validAccessToken(completion: @escaping @Sendable (Result<String, Error>) -> Void) {
+    queue.async { [self] in
+      guard let authToken else {
+        completion(.failure(AuthError.noRereshToken))
+        return
+      }
+      if authToken.expiresAt > Date() {
+        completion(.success(authToken.accessToken))
+        return
+      }
+
+      waiters.append(completion)
+      guard waiters.count == 1 else { return }
+      api.refreshToken(authToken.refreshToken) { [self] result in
+        queue.async { [self] in
+          if case let .success(token) = result {
+            self.authToken = token
+          }
+          let accessToken = result.map(\.accessToken)
+          let pending = waiters
+          waiters.removeAll()
+          pending.forEach { $0(accessToken) }
+        }
+      }
+    }
+  }
+}
+
+protocol AuthAPICombine: Sendable {
+  func refreshToken(_ token: String) -> Future<AuthToken, Error>
+}
+
+protocol TokenManagerCombine: Sendable {
+  func validAccessToken() -> AnyPublisher<String, Error>
+}
+
+// The lock protects the cache and the shared refresh.
+final class TokenManagerCombineImpl: TokenManagerCombine, @unchecked Sendable {
+  private let lock = NSLock()
+  private let api: any AuthAPICombine
+  private var authToken: AuthToken?
+  private var refresh: Future<AuthToken, Error>?
+
+  init(api: any AuthAPICombine, authToken: AuthToken? = nil) {
+    self.api = api
+    self.authToken = authToken
+  }
+
+  func validAccessToken() -> AnyPublisher<String, Error> {
+    Deferred { self.accessTokenPublisher() }.eraseToAnyPublisher()
+  }
+
+  private func accessTokenPublisher() -> AnyPublisher<String, Error> {
+    lock.withLock {
+      guard let authToken else {
+        return Fail(error: AuthError.noRereshToken).eraseToAnyPublisher()
+      }
+      if authToken.expiresAt > Date() {
+        return Just(authToken.accessToken).setFailureType(to: Error.self).eraseToAnyPublisher()
+      }
+
+      // A Future replays its result to callers that subscribe after completion.
+      let request = refresh ?? api.refreshToken(authToken.refreshToken)
+      refresh = request
+      return request
+        .handleEvents(receiveOutput: { token in
+          self.finish(request, token: token)
+        }, receiveCompletion: { completion in
+          if case .failure = completion {
+            self.finish(request, token: nil)
+          }
+        })
+        .map(\.accessToken)
+        .eraseToAnyPublisher()
+    }
+  }
+
+  private func finish(_ request: Future<AuthToken, Error>, token: AuthToken?) {
+    lock.withLock {
+      // A late subscriber must never clear a newer refresh.
+      guard refresh === request else { return }
+      if let token { authToken = token }
+      refresh = nil
+    }
   }
 }
