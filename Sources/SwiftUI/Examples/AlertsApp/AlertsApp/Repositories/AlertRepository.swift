@@ -7,12 +7,25 @@
 import Foundation
 
 struct Alert: Identifiable {
-  enum Currency: String {
-    case usd
-    case eur
+  static func empty() -> Alert {
+    Alert(
+      id: UUID(),
+      ticker: "",
+      companyName: "",
+      price: 0,
+      currency: .usd,
+      type: .above,
+      status: .pending)
   }
 
-  enum AlerType {
+  enum Currency: String, CaseIterable, Identifiable {
+    case usd
+    case eur
+
+    var id: Self { self }
+  }
+
+  enum AlerType: CaseIterable, Identifiable  {
     case above
     case below
 
@@ -24,9 +37,12 @@ struct Alert: Identifiable {
         return "Below"
       }
     }
+    
+    var id: Self { self }
   }
 
   enum Status {
+    case pending
     case active
     case triggered
 
@@ -36,21 +52,24 @@ struct Alert: Identifiable {
         return "Active"
       case .triggered:
         return "Triggered"
+      case .pending:
+        return "Pending"
       }
     }
   }
 
   let id: UUID
-  let ticker: String
-  let companyName: String
-  let price: Decimal
-  let currency: Currency
-  let type: AlerType
-  let status: Status
+  var ticker: String
+  var companyName: String
+  var price: Decimal
+  var currency: Currency
+  var type: AlerType
+  var status: Status
 }
 
 protocol AlertRepository {
   func getAlerts() async throws -> [Alert]
+  func saveAlert(_ alert: Alert) async throws
 }
 
 

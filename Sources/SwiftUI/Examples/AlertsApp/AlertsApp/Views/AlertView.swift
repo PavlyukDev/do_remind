@@ -58,4 +58,5 @@ struct AlertView: View {
       type: .above,
       status: .active
     ))
+    .padding()
 }

@@ -1,5 +1,5 @@
 //
-//  AlertModel.swift
+//  AlertsViewModel.swift
 //  AlertsApp
 //
 //  Created by Vitalii Pavliuk on 23.12.26.
@@ -35,5 +35,10 @@ final class AlertsViewModel {
     } catch {
       state = .error(error: error)
     }
+  }
+
+  func saveAlert(alert: Alert) async throws {
+    try await repository.saveAlert(alert)
+    await loadAlerts()
   }
 }

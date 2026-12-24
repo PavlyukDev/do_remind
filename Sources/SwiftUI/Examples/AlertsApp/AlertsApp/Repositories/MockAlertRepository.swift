@@ -7,7 +7,7 @@ struct MockError: LocalizedError {
 }
 
 actor MockAlertRepository: AlertRepository {
-  private let result: Result<[Alert], Error>
+  private var result: Result<[Alert], Error>
   let loadingTime: Int
 
   init(alerts: [Alert] = MockAlertRepository.sampleAlerts, loadingTime: Int = 0) {
@@ -23,6 +23,17 @@ actor MockAlertRepository: AlertRepository {
   func getAlerts() async throws -> [Alert] {
     try await Task.sleep(for: .seconds(loadingTime))
     return try result.get()
+  }
+
+  func saveAlert(_ alert: Alert) async throws {
+    switch result {
+    case .success(let alerts):
+      var savedAlert = alert
+      savedAlert.status = .active
+      result = .success(alerts + [savedAlert])
+    case .failure(_):
+      break
+    }
   }
 
   private nonisolated static let sampleAlerts = [
