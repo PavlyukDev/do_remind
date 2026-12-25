@@ -31,14 +31,8 @@ final class AlertsViewModel {
       } else {
         state = .loaded(alerts: alerts)
       }
-
     } catch {
       state = .error(error: error)
     }
-  }
-
-  func saveAlert(alert: Alert) async throws {
-    try await repository.saveAlert(alert)
-    await loadAlerts()
   }
 }

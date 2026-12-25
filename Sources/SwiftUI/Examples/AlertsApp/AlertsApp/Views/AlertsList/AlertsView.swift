@@ -8,9 +8,9 @@
 import SwiftUI
 
 struct AlertsView: View {
-  @State
   var viewModel: AlertsViewModel
   @State private var isPresentedAlertDetails = false
+
   var body: some View {
     NavigationStack {
       Group {
@@ -46,7 +46,14 @@ struct AlertsView: View {
     .sheet(isPresented: $isPresentedAlertDetails) {
       isPresentedAlertDetails = false
     } content: {
-      NewAlertView(viewModel: viewModel)
+      NewAlertView(
+        viewModel: NewAlertViewModel(repository: viewModel.repository),
+        onSave: {
+          Task {
+            await viewModel.loadAlerts()
+          }
+        }
+      )
     }
     .task {
       await viewModel.loadAlerts()
