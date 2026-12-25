@@ -8,8 +8,15 @@
 import SwiftUI
 
 struct AlertsView: View {
-  var viewModel: AlertsViewModel
+  @State private var viewModel: AlertsViewModel
   @State private var isPresentedAlertDetails = false
+
+  init(repository: any AlertRepository) {
+    _viewModel = .init(
+      initialValue:
+        AlertsViewModel(repository: repository)
+    )
+  }
 
   var body: some View {
     NavigationStack {
@@ -47,7 +54,7 @@ struct AlertsView: View {
       isPresentedAlertDetails = false
     } content: {
       NewAlertView(
-        viewModel: NewAlertViewModel(repository: viewModel.repository),
+        repository: viewModel.repository,
         onSave: {
           Task {
             await viewModel.loadAlerts()
@@ -63,36 +70,24 @@ struct AlertsView: View {
 
 #Preview("Quick") {
   AlertsView(
-    viewModel:
-      AlertsViewModel(
-        repository: MockAlertRepository()
-      )
+    repository: MockAlertRepository(),
   )
 }
 #Preview("Slow") {
   AlertsView(
-    viewModel:
-      AlertsViewModel(
-        repository: MockAlertRepository(loadingTime: 5)
-      )
+    repository: MockAlertRepository(loadingTime: 5)
   )
 }
 #Preview("Error") {
   AlertsView(
-    viewModel:
-      AlertsViewModel(
-        repository: MockAlertRepository(error: MockError(message: "Something went wrong"))
-      )
+    repository: MockAlertRepository(error: MockError(message: "Something went wrong"))
   )
 }
 #Preview("Empty") {
   AlertsView(
-    viewModel:
-      AlertsViewModel(
-        repository: MockAlertRepository(
-          alerts: [],
-          loadingTime: 1
-        )
-      )
+    repository: MockAlertRepository(
+      alerts: [],
+      loadingTime: 1
+    )
   )
 }

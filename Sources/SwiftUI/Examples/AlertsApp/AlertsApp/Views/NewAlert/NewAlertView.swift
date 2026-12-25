@@ -12,7 +12,7 @@ struct NewAlertView: View {
   private var dismiss
   @State
   private var alert: Alert = .empty()
-  var viewModel: NewAlertViewModel
+  @State private var viewModel: NewAlertViewModel
   var onSave: () -> Void
 
   var isAlertValid: Bool {
@@ -20,9 +20,17 @@ struct NewAlertView: View {
     && !alert.ticker.isEmpty
   }
 
+  init(repository: any AlertRepository, onSave: @escaping () -> Void) {
+    _viewModel = .init(
+      initialValue:
+        NewAlertViewModel(repository: repository)
+    )
+    self.onSave = onSave
+  }
+
   var body: some View {
-    NavigationStack {
-      ZStack {
+    ZStack {
+      NavigationStack {
         AlertDetailsView(alert: $alert)
           .navigationTitle("New Alert")
           .navigationBarTitleDisplayMode(.inline)
@@ -37,16 +45,16 @@ struct NewAlertView: View {
                 save()
               }
               .bold()
-              .disabled(!isAlertValid)
+              .disabled(!isAlertValid || !viewModel.canSave)
             }
           }
-        if viewModel.isLoading {
-          LoadingView()
-        }
       }
-    }
-    .alert(error: viewModel.err) {
-      Button("OK", role: .cancel) {}
+      .alert(error: viewModel.err) {
+        Button("OK", role: .cancel) {}
+      }
+      if viewModel.isLoading {
+        LoadingView()
+      }
     }
   }
 
@@ -62,8 +70,7 @@ struct NewAlertView: View {
 
 #Preview {
   NewAlertView(
-    viewModel:
-      NewAlertViewModel(repository: MockAlertRepository()),
+    repository: MockAlertRepository(),
     onSave: {}
   )
 }

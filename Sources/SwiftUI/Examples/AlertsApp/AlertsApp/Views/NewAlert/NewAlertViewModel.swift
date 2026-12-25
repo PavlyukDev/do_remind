@@ -8,8 +8,9 @@
 import Observation
 import SwiftUI
 
+@MainActor
 @Observable
-class NewAlertViewModel {
+final class NewAlertViewModel {
   enum NewAlertState {
     case idle
     case loading
@@ -17,15 +18,22 @@ class NewAlertViewModel {
     case error(error: Error)
   }
 
-  var state: NewAlertState = .idle
-  var saveError: Error?
+  private(set) var state: NewAlertState = .idle
+
+  var canSave: Bool {
+    if case .idle = state { return true }
+    return false
+  }
 
   var err: Binding<Error?> {
-    Binding {
-      return self.error
-    } set: { _ in
-      // do nothing
-    }
+    Binding(
+      get: { self.error },
+      set: { error in
+        if error == nil, case .error = self.state {
+          self.state = .idle
+        }
+      }
+    )
   }
 
   private var error: Error? {
@@ -49,7 +57,7 @@ class NewAlertViewModel {
   }
 
   func saveAlert(alert: Alert) async -> Bool {
-    saveError = nil
+    guard canSave else { return false }
     state = .loading
     do {
       try await repository.saveAlert(alert)
@@ -57,7 +65,6 @@ class NewAlertViewModel {
       return true
     } catch {
       state = .error(error: error)
-      saveError = error
       return false
     }
   }
