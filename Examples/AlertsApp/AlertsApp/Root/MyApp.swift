@@ -5,9 +5,12 @@ import SwiftUI
 
   var body: some Scene {
     WindowGroup {
-      AlertsView(
-        repository: repository
-      )
+      AlertsScreen()
+        .environment(\.alertRepository, repository)
     }
   }
+}
+
+extension EnvironmentValues {
+  @Entry var alertRepository: AlertRepository = MockAlertRepository()
 }

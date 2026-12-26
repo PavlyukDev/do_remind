@@ -13,6 +13,25 @@ struct AlertDraft {
   var currency: Alert.Currency = .usd
   var type: Alert.AlerType = .above
 
+  internal init(
+    ticker: String = "",
+    price: Decimal = 0,
+    currency: Alert.Currency = .usd,
+    type: Alert.AlerType = .above)
+  {
+    self.ticker = ticker
+    self.price = price
+    self.currency = currency
+    self.type = type
+  }
+
+  init(_ alert: Alert) {
+    self.ticker = alert.ticker
+    self.price = alert.price
+    self.currency = alert.currency
+    self.type = alert.type
+  }
+
   var normalizedTicker: String {
     ticker
       .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -28,9 +47,8 @@ struct NewAlertView: View {
   @Environment(\.dismiss)
   private var dismiss
   @State
-  private var alert: AlertDraft = .init()
-  @State
   private var viewModel: NewAlertViewModel
+
   private var savingError: Binding<Error?> {
     Binding(
       get: { viewModel.error },
@@ -44,18 +62,21 @@ struct NewAlertView: View {
   var onSave: (Alert) -> Void
   
 
-  init(repository: any AlertRepository, onSave: @escaping (Alert) -> Void) {
-    _viewModel = .init(
-      initialValue:
-        NewAlertViewModel(repository: repository)
-    )
-    self.onSave = onSave
-  }
+  init(
+    repository: any AlertRepository,
+    sheetMode: SheetMode,
+    onSave: @escaping (Alert) -> Void) {
+      _viewModel = .init(
+        initialValue:
+          NewAlertViewModel(repository: repository, sheetMode: sheetMode)
+      )
+      self.onSave = onSave
+    }
 
   var body: some View {
     ZStack {
       NavigationStack {
-        AlertDetailsView(alert: $alert)
+        AlertDetailsView(alert: $viewModel.draftAlert, isEditMode: viewModel.isEditMode)
           .navigationTitle("New Alert")
           .navigationBarTitleDisplayMode(.inline)
           .toolbar {
@@ -69,7 +90,7 @@ struct NewAlertView: View {
                 save()
               }
               .bold()
-              .disabled(!alert.isValid || !viewModel.canSave)
+              .disabled(!viewModel.draftAlert.isValid || !viewModel.canSave)
             }
           }
       }
@@ -85,7 +106,7 @@ struct NewAlertView: View {
 
   func save() {
     Task {
-      if let saved = await viewModel.saveAlert(draft: alert) {
+      if let saved = await viewModel.saveAlert() {
         self.onSave(saved)
         self.dismiss()
       }
@@ -96,6 +117,7 @@ struct NewAlertView: View {
 #Preview {
   NewAlertView(
     repository: MockAlertRepository(),
+    sheetMode: .add,
     onSave: { _ in }
   )
 }
