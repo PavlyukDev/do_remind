@@ -6,6 +6,16 @@
 //
 import Foundation
 
+struct PriceUpdate: Identifiable {
+  let ticker: String
+  let oldPrice: Decimal
+  let currentPrice: Decimal
+
+  var id: String {
+    ticker
+  }
+}
+
 struct Alert: Identifiable {
   static func empty() -> Alert {
     Alert(
@@ -73,4 +83,7 @@ protocol AlertRepository: Sendable {
   func saveAlert(_ alert: Alert) async throws -> Alert
   func updateAlert(_ alert: Alert) async throws
   func deleteAlert(_ alert: Alert) async throws
+
+  // Split
+  func startMonitoring() async throws -> AsyncStream<PriceUpdate>
 }

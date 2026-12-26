@@ -8,6 +8,7 @@ struct MockError: LocalizedError {
 
 actor MockAlertRepository: AlertRepository {
   private var result: Result<[Alert], Error>
+  private var continuation: AsyncStream<PriceUpdate>.Continuation?
   let loadingTime: Int
 
   init(alerts: [Alert] = MockAlertRepository.sampleAlerts, loadingTime: Int = 0) {
@@ -67,6 +68,44 @@ actor MockAlertRepository: AlertRepository {
       throw error
     }
   }
+
+  func stop() {
+    continuation?.finish()
+    continuation = nil
+  }
+
+  func startMonitoring() async -> AsyncStream<PriceUpdate> {
+    stop()
+    return AsyncStream { continuation in
+      self.continuation = continuation
+      let producer = Task {
+          while true {
+            try await Task.sleep(for: .seconds(3))
+
+            guard let randomPrice = await MockAlertRepository.prices.randomElement() else { continue }
+            let current = NSDecimalNumber(decimal: randomPrice.currentPrice).doubleValue
+            let old = NSDecimalNumber(decimal: randomPrice.oldPrice).doubleValue
+            let new = Double.random(in: min(current, old)...max(current, old))
+
+            let priceUpdate = PriceUpdate(
+              ticker: randomPrice.ticker,
+              oldPrice: randomPrice.currentPrice,
+              currentPrice: Decimal(new)
+            )
+            continuation.yield(priceUpdate)
+          }
+      }
+      continuation.onTermination = { _ in
+        producer.cancel()
+      }
+    }
+  }
+
+  private static let prices: [PriceUpdate] = [
+    PriceUpdate(ticker: "AAPL", oldPrice: 230.21, currentPrice: 250.32),
+    PriceUpdate(ticker: "MSFT", oldPrice: 435.6, currentPrice: 458.2),
+    PriceUpdate(ticker: "NVDA", oldPrice: 145.32, currentPrice: 156.32),
+  ]
 
   private nonisolated static let sampleAlerts = [
     Alert(
