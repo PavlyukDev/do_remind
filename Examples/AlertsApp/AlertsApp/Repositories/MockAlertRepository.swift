@@ -52,6 +52,20 @@ actor MockAlertRepository: AlertRepository {
     }
   }
 
+  func deleteAlert(_ alert: Alert) async throws {
+    try await Task.sleep(for: .seconds(1))
+    switch result {
+    case .success(var alerts):
+      if let index = alerts.firstIndex(where: { $0.id == alert.id }) {
+        alerts.remove(at: index)
+      } else {
+        throw MockError(message: "Can't find an alert")
+      }
+    case .failure(let error):
+      throw error
+    }
+  }
+
   private nonisolated static let sampleAlerts = [
     Alert(
       id: UUID(),

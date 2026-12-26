@@ -72,4 +72,5 @@ protocol AlertRepository: Sendable {
   func getAlerts() async throws -> [Alert]
   func saveAlert(_ alert: Alert) async throws -> Alert
   func updateAlert(_ alert: Alert) async throws
+  func deleteAlert(_ alert: Alert) async throws
 }

@@ -44,4 +44,18 @@ final class AlertsViewModel {
       alerts.append(alert)
     }
   }
+
+  func delete(_ alert: Alert) async {
+    if let index = alerts.firstIndex(where: {
+      $0.id == alert.id
+    }) {
+      do {
+        alerts.remove(at: index)
+        try await repository.deleteAlert(alert)
+      } catch {
+        alerts.insert(alert, at: index)
+        // notify the UI, maybe an alert
+      }
+    }
+  }
 }

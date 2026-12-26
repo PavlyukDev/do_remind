@@ -68,6 +68,15 @@ struct AlertListView: View {
                 AlertView(alert: alert)
               }
               .tint(.primary)
+              .swipeActions(edge: .trailing) {
+                Button(role: .destructive) {
+                  Task {
+                    await viewModel.delete(alert)
+                  }
+                } label: {
+                  Label("Delete", systemImage: "trash")
+                }
+              }
             }
           }
         case .failed(let error):
