@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct AlertDetailsView: View {
-  @Binding var alert: Alert
+  @Binding var alert: AlertDraft
 
   var body: some View {
     Form {
@@ -48,5 +48,5 @@ struct AlertDetailsView: View {
 }
 
 #Preview {
-  AlertDetailsView(alert: .constant(Alert.empty()))
+  AlertDetailsView(alert: .constant(AlertDraft()))
 }

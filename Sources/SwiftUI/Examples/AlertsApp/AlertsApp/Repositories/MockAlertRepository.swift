@@ -25,13 +25,14 @@ actor MockAlertRepository: AlertRepository {
     return try result.get()
   }
 
-  func saveAlert(_ alert: Alert) async throws {
+  func saveAlert(_ alert: Alert) async throws -> Alert {
     try await Task.sleep(for: .seconds(1))
     switch result {
     case .success(let alerts):
       var savedAlert = alert
       savedAlert.status = .active
       result = .success(alerts + [savedAlert])
+      return savedAlert
     case .failure(let error):
       throw error
     }

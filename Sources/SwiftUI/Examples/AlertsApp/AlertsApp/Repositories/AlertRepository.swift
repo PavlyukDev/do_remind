@@ -15,7 +15,8 @@ struct Alert: Identifiable {
       price: 0,
       currency: .usd,
       type: .above,
-      status: .pending)
+      status: .pending
+    )
   }
 
   enum Currency: String, CaseIterable, Identifiable {
@@ -67,9 +68,7 @@ struct Alert: Identifiable {
   var status: Status
 }
 
-protocol AlertRepository {
+protocol AlertRepository: Sendable {
   func getAlerts() async throws -> [Alert]
-  func saveAlert(_ alert: Alert) async throws
+  func saveAlert(_ alert: Alert) async throws -> Alert
 }
-
-

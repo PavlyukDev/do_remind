@@ -21,17 +21,20 @@ struct AlertsView: View {
   var body: some View {
     NavigationStack {
       Group {
-        switch viewModel.state {
-        case .empty:
-          Text("You don't have any alerts yet.")
-            .font(.headline)
+        switch viewModel.loadState {
         case .loading:
           ProgressView()
-        case .loaded(let alerts):
-          List(alerts) { alert in
-            AlertView(alert: alert)
+        case .loaded,
+            .idle:
+          if viewModel.alerts.isEmpty {
+            Text("You don't have any alerts yet.")
+              .font(.headline)
+          } else {
+            List(viewModel.alerts) { alert in
+              AlertView(alert: alert)
+            }
           }
-        case .error(let error):
+        case .failed(let error):
           Text(error.localizedDescription)
             .font(.system(.title, design: .monospaced, weight: .bold))
             .foregroundStyle(.indigo)
@@ -55,10 +58,8 @@ struct AlertsView: View {
     } content: {
       NewAlertView(
         repository: viewModel.repository,
-        onSave: {
-          Task {
-            await viewModel.loadAlerts()
-          }
+        onSave: { alert in
+          viewModel.didSave(alert)
         }
       )
     }

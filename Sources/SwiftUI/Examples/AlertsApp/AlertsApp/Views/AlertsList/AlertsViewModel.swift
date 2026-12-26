@@ -10,30 +10,38 @@ import Observation
 @MainActor
 @Observable
 final class AlertsViewModel {
-  enum State {
-    case empty
+  enum LoadState {
+    case idle
     case loading
-    case error(error: Error)
-    case loaded(alerts: [Alert])
+    case loaded
+    case failed(Error)
   }
   let repository: any AlertRepository
-  var state: State = .empty
+  private(set) var alerts: [Alert] = []
+  private(set) var loadState: LoadState = .idle
 
   init(repository: any AlertRepository) {
     self.repository = repository
   }
 
   func loadAlerts() async {
-    state = .loading
+    loadState = .loading
     do {
       let alerts =  try await repository.getAlerts()
-      if alerts.isEmpty {
-        state = .empty
-      } else {
-        state = .loaded(alerts: alerts)
-      }
+      self.alerts = alerts
+      loadState = .loaded
     } catch {
-      state = .error(error: error)
+      loadState = .failed(error)
+    }
+  }
+
+  func didSave(_ alert: Alert) {
+    if let index = alerts.firstIndex(where: {
+      $0.id == alert.id
+    }) {
+      alerts[index] = alert
+    } else {
+      alerts.append(alert)
     }
   }
 }

@@ -19,28 +19,23 @@ final class NewAlertViewModel {
   }
 
   private(set) var state: NewAlertState = .idle
+  private let repository: any AlertRepository
 
   var canSave: Bool {
     if case .idle = state { return true }
     return false
   }
-
-  var err: Binding<Error?> {
-    Binding(
-      get: { self.error },
-      set: { error in
-        if error == nil, case .error = self.state {
-          self.state = .idle
-        }
+  
+  var error: Error? {
+      if case .error(let error) = state {
+          return error
       }
-    )
+      return nil
   }
 
-  private var error: Error? {
-    if case .error(let error) = state {
-      return error
-    }
-    return nil
+  func dismissError() {
+      guard case .error = state else { return }
+      state = .idle
   }
 
   var isLoading: Bool {
@@ -50,22 +45,30 @@ final class NewAlertViewModel {
     return false
   }
 
-  let repository: any AlertRepository
 
   init(repository: any AlertRepository) {
     self.repository = repository
   }
 
-  func saveAlert(alert: Alert) async -> Bool {
-    guard canSave else { return false }
+  func saveAlert(draft: AlertDraft) async -> Alert? {
+    guard canSave else { return nil }
     state = .loading
     do {
-      try await repository.saveAlert(alert)
+      let alert = Alert(
+        id: UUID(),
+        ticker: draft.ticker,
+        companyName: draft.ticker,
+        price: draft.price,
+        currency: draft.currency,
+        type: draft.type,
+        status: .pending
+      )
+      let savedAlert = try await repository.saveAlert(alert)
       state = .success
-      return true
+      return savedAlert
     } catch {
       state = .error(error: error)
-      return false
+      return nil
     }
   }
 }

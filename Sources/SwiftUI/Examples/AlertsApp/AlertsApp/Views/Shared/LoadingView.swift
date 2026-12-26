@@ -10,7 +10,7 @@ import SwiftUI
 struct LoadingView: View {
   var body: some View {
     ZStack {
-      Color(.systemBackground.withAlphaComponent(0.3))
+      Color(.systemBackground.withAlphaComponent(0.4))
         .ignoresSafeArea()
       ProgressView()
         .progressViewStyle(.circular)
