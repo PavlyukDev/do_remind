@@ -53,6 +53,10 @@ final class NewAlertViewModel {
     return false
   }
 
+  var title: String {
+    if case .add = sheetMode { return "New Alert" }
+    return "Edit"
+  }
 
   init(repository: any AlertRepository, sheetMode: SheetMode) {
     self.repository = repository

@@ -39,8 +39,8 @@ enum SheetMode: Identifiable {
 
 struct AlertListView: View {
   @State private var viewModel: AlertsViewModel
-  @State private var isPresentedAlertDetails = false
   @State private var sheetMode: SheetMode?
+  @State private var presentDeleteAlert: Alert?
 
   init(repository: any AlertRepository) {
     _viewModel = .init(
@@ -70,9 +70,7 @@ struct AlertListView: View {
               .tint(.primary)
               .swipeActions(edge: .trailing) {
                 Button(role: .destructive) {
-                  Task {
-                    await viewModel.delete(alert)
-                  }
+                  presentDeleteAlert = alert
                 } label: {
                   Label("Delete", systemImage: "trash")
                 }
@@ -97,10 +95,17 @@ struct AlertListView: View {
           }
         }
       }
+      .alert(error: $viewModel.error) { }
+      .alert("Are you sure?", item: $presentDeleteAlert) { alert in
+        Button("Delete", role: .destructive) {
+          Task {
+            await viewModel.delete(alert)
+          }
+        }
+        Button("Cancel", role: .cancel) { }
+      }
     }
-    .sheet(item: $sheetMode, onDismiss: {
-      isPresentedAlertDetails = false
-    }, content: { mode in
+    .sheet(item: $sheetMode) { mode in
       NewAlertView(
         repository: viewModel.repository,
         sheetMode: mode,
@@ -108,7 +113,7 @@ struct AlertListView: View {
           viewModel.didSave(alert)
         }
       )
-    })
+    }
     .task {
       await viewModel.loadAlerts()
     }

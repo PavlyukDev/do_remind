@@ -56,6 +56,11 @@ struct AlertDetailsView: View {
           }
           .tint(.primary)
         }
+        if alert.status != .pending {
+          LabeledContent("Status") {
+            AlertStatusView(status: alert.status)
+          }
+        }
       }
     }
   }

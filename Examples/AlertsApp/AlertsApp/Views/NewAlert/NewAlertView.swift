@@ -12,6 +12,7 @@ struct AlertDraft {
   var price: Decimal = 0
   var currency: Alert.Currency = .usd
   var type: Alert.AlerType = .above
+  var status: Alert.Status = .pending
 
   internal init(
     ticker: String = "",
@@ -30,6 +31,7 @@ struct AlertDraft {
     self.price = alert.price
     self.currency = alert.currency
     self.type = alert.type
+    self.status = alert.status
   }
 
   var normalizedTicker: String {
@@ -77,7 +79,7 @@ struct NewAlertView: View {
     ZStack {
       NavigationStack {
         AlertDetailsView(alert: $viewModel.draftAlert, isEditMode: viewModel.isEditMode)
-          .navigationTitle("New Alert")
+          .navigationTitle(viewModel.title)
           .navigationBarTitleDisplayMode(.inline)
           .toolbar {
             ToolbarItem(placement: .cancellationAction) {

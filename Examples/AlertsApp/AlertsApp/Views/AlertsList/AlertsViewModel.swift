@@ -19,6 +19,7 @@ final class AlertsViewModel {
   let repository: any AlertRepository
   private(set) var alerts: [Alert] = []
   private(set) var loadState: LoadState = .idle
+  var error: Error?
 
   init(repository: any AlertRepository) {
     self.repository = repository
@@ -53,7 +54,12 @@ final class AlertsViewModel {
         alerts.remove(at: index)
         try await repository.deleteAlert(alert)
       } catch {
-        alerts.insert(alert, at: index)
+        if alerts.indices.contains(index) {
+          alerts.insert(alert, at: index)
+        } else {
+          alerts.append(alert)
+        }
+        self.error = error
         // notify the UI, maybe an alert
       }
     }

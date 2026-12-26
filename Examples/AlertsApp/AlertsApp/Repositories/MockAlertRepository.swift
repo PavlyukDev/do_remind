@@ -44,6 +44,7 @@ actor MockAlertRepository: AlertRepository {
     case .success(var alerts):
       if let index = alerts.firstIndex(where: { $0.id == alert.id }) {
         alerts[index] = alert
+        result = .success(alerts)
       } else {
         throw MockError(message: "Can't find an alert")
       }
@@ -58,6 +59,7 @@ actor MockAlertRepository: AlertRepository {
     case .success(var alerts):
       if let index = alerts.firstIndex(where: { $0.id == alert.id }) {
         alerts.remove(at: index)
+        result = .success(alerts)
       } else {
         throw MockError(message: "Can't find an alert")
       }
