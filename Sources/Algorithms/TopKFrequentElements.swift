@@ -17,7 +17,7 @@ class TopKFrequentElements {
     }
 
     let sordeArray = uniqueElements.sorted { first, second in
-      first.value < second.value
+      first.value > second.value
     }
 
     return sordeArray.prefix(k).map { element in
