@@ -10,7 +10,14 @@ import SwiftUI
 struct AlertsScreen: View {
   @Environment(\.alertRepository) private var repository
   var body: some View {
-    AlertListView(repository: repository)
+    TabView {
+      Tab("Alerts", systemImage: "waveform.path.ecg", content: {
+        AlertListView(repository: repository)
+      })
+      Tab("Live", systemImage: "globe", content: {
+        LivePriceListView(repository: repository)
+      })
+    }
   }
 }
 
