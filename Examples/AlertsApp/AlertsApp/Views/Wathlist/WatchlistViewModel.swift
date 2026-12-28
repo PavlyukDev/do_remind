@@ -74,15 +74,23 @@ class WatchlistViewModel: Sendable {
     do {
       self.tickers = try await repository.getTickers()
         .map(TickerInfo.init)
+
       self.tickersLookup = Dictionary(
-        uniqueKeysWithValues: self.tickers
-          .map({ ticker in
+        self.tickers
+          .map{ ticker in
             (ticker.name, ticker)
-          })
+          },
+        uniquingKeysWith: { first, _ in first }
       )
       await startListener()
+
+      guard !Task.isCancelled else { return }
+
       let updates = await batchUpdate.flush()
       updateBatch(updates)
+      connectionState = .disconnected
+    } catch is CancellationError {
+      return
     } catch {
       connectionState = .disconnected
     }
@@ -97,7 +105,6 @@ class WatchlistViewModel: Sendable {
           }
           switch event {
           case .quote(let quoteUpdate):
-
             await self.batchUpdate.addEvent(quoteUpdate)
           case .connection(let connectionState):
             await self.updateState(connectionState)
@@ -112,6 +119,7 @@ class WatchlistViewModel: Sendable {
             return
           }
           let updates = await self.batchUpdate.flush()
+          guard !updates.isEmpty else { continue }
           await self.updateBatch(updates)
         }
       }
@@ -121,11 +129,11 @@ class WatchlistViewModel: Sendable {
     }
   }
 
-  private func updateBatch(_ batch: [String: (Decimal, Double)]) {
+  private func updateBatch(_ batch: [String: QuoteUpdate]) {
     for (key, value) in batch {
       let price = tickersLookup[key]?.price
-      price?.price = value.0
-      price?.percentageChange = value.1
+      price?.price = value.price
+      price?.percentageChange = value.percentageChange
     }
   }
 
@@ -135,13 +143,13 @@ class WatchlistViewModel: Sendable {
 }
 
 actor BatchUpdate {
-  private var priceUpdateBatch: [String: (Decimal, Double)] = [:]
+  private var priceUpdateBatch: [String: QuoteUpdate] = [:]
 
   func addEvent(_ quoteUpdate: QuoteUpdate) {
-    priceUpdateBatch[quoteUpdate.symbol] = (quoteUpdate.price, quoteUpdate.percentageChange)
+    priceUpdateBatch[quoteUpdate.symbol] = quoteUpdate
   }
 
-  func flush() -> [String: (Decimal, Double)] {
+  func flush() -> [String: QuoteUpdate] {
     defer {
       priceUpdateBatch.removeAll()
     }
