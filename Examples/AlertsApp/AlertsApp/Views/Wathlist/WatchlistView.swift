@@ -12,11 +12,11 @@ struct WatchlistView: View {
   private var viewModel: WatchlistViewModel
 
   init(repository: any MarketDataRepository) {
-    _viewModel = .init(initialValue: WatchlistViewModel(repository: repository))
+    _viewModel = .init(initialValue: WatchlistViewModel(repository: repository, throttleDuration: .seconds(5)))
   }
 
   private var statusColor: Color {
-    switch viewModel.connectionStatus {
+    switch viewModel.connectionState {
     case .connecting: .secondary
     case .connected: .green
     case .disconnected: .red
@@ -30,8 +30,8 @@ struct WatchlistView: View {
           .font(.title.bold())
           .accessibilityAddTraits(.isHeader)
         Spacer()
-        Label(viewModel.connectionStatus.localizeDescription,
-              systemImage: viewModel.connectionStatus == .disconnected ? "wifi.slash" : "wifi")
+        Label(viewModel.connectionState.localizeDescription,
+              systemImage: viewModel.connectionState == .disconnected ? "wifi.slash" : "wifi")
           .font(.caption)
           .foregroundStyle(statusColor)
           .padding(.horizontal, 8)

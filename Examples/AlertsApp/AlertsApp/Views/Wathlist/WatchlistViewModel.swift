@@ -56,34 +56,95 @@ extension ConnectionState {
 @MainActor
 class WatchlistViewModel: Sendable {
   private(set) var tickers: [TickerInfo] = []
-  private(set) var connectionStatus: ConnectionState = .connecting
+  private var tickersLookup: [String: TickerInfo] = [:]
+  private(set) var connectionState: ConnectionState = .connecting
   private let repository: MarketDataRepository
+  private let batchUpdate = BatchUpdate()
+  private let throttleDuration: Duration
 
-  init(repository: any MarketDataRepository) {
+  init(
+    repository: any MarketDataRepository,
+    throttleDuration: Duration = .milliseconds(100)
+  ) {
     self.repository = repository
+    self.throttleDuration = throttleDuration
   }
 
   func startMonitoring() async {
     do {
-      self.tickers = try await repository.getTickers().map({ ticker in
-        TickerInfo(ticker: ticker)
-      })
-      for await event in repository.events() {
-        processEvent(event)
-      }
+      self.tickers = try await repository.getTickers()
+        .map(TickerInfo.init)
+      self.tickersLookup = Dictionary(
+        uniqueKeysWithValues: self.tickers
+          .map({ ticker in
+            (ticker.name, ticker)
+          })
+      )
+      await startListener()
+      let updates = await batchUpdate.flush()
+      updateBatch(updates)
     } catch {
-      connectionStatus = .disconnected
+      connectionState = .disconnected
     }
   }
 
-  private func processEvent(_ event: MarketEvent) {
-    switch event {
-    case .quote(let quoteUpdate):
-      let price = tickers.first(where: { $0.name == quoteUpdate.symbol} )?.price
-      price?.price = quoteUpdate.price
-      price?.percentageChange = quoteUpdate.percentageChange
-    case .connection(let connectionState):
-      self.connectionStatus = connectionState
+  private func startListener() async {
+    await withTaskGroup { group in
+      group.addTask {
+        for await event in self.repository.events() {
+          if Task.isCancelled {
+            break
+          }
+          switch event {
+          case .quote(let quoteUpdate):
+
+            await self.batchUpdate.addEvent(quoteUpdate)
+          case .connection(let connectionState):
+            await self.updateState(connectionState)
+          }
+        }
+      }
+      group.addTask { [interval = throttleDuration] in
+        while !Task.isCancelled {
+          do {
+            try await Task.sleep(for: interval)
+          } catch {
+            return
+          }
+          let updates = await self.batchUpdate.flush()
+          await self.updateBatch(updates)
+        }
+      }
+
+      await group.next()
+      group.cancelAll()
     }
+  }
+
+  private func updateBatch(_ batch: [String: (Decimal, Double)]) {
+    for (key, value) in batch {
+      let price = tickersLookup[key]?.price
+      price?.price = value.0
+      price?.percentageChange = value.1
+    }
+  }
+
+  private func updateState(_ state: ConnectionState) {
+    self.connectionState = state
+  }
+}
+
+actor BatchUpdate {
+  private var priceUpdateBatch: [String: (Decimal, Double)] = [:]
+
+  func addEvent(_ quoteUpdate: QuoteUpdate) {
+    priceUpdateBatch[quoteUpdate.symbol] = (quoteUpdate.price, quoteUpdate.percentageChange)
+  }
+
+  func flush() -> [String: (Decimal, Double)] {
+    defer {
+      priceUpdateBatch.removeAll()
+    }
+    return priceUpdateBatch
   }
 }
