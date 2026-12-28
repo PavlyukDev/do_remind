@@ -82,7 +82,7 @@ actor MockAlertRepository: AlertRepository {
           while true {
             try await Task.sleep(for: .seconds(3))
 
-            guard let randomPrice = await MockAlertRepository.prices.randomElement() else { continue }
+            guard let randomPrice = MockAlertRepository.prices.randomElement() else { continue }
             let current = NSDecimalNumber(decimal: randomPrice.currentPrice).doubleValue
             let old = NSDecimalNumber(decimal: randomPrice.oldPrice).doubleValue
             let new = Double.random(in: min(current, old)...max(current, old))
