@@ -6,7 +6,7 @@
 //
 import Foundation
 
-struct PriceUpdate: Identifiable {
+struct PriceUpdate: Sendable, Identifiable {
   let ticker: String
   let oldPrice: Decimal
   let currentPrice: Decimal
