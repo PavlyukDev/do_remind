@@ -132,19 +132,31 @@ struct MarketDataFeedRepositoryTests {
 
   @Test func cancellingOneSubscriberKeepsTheOtherConnected() async throws {
     let service = MarketDataFeedRepository(marketDataFeed: feed)
-    let stream = await service.subscribe(ticker: "AAPL")
-
-    let consumer = Task {
-      for await _ in stream {}
-    }
+    var first = await service.subscribe(ticker: "AAPL").makeAsyncIterator()
     var remaining = await service.subscribe(ticker: "AAPL").makeAsyncIterator()
     await expectEvent(.subscribed("AAPL"))
+
+    await feed.send(apple)
+    try await expectNext(&first, apple)
+    try await expectNext(&remaining, apple)
+
+    let consumer = Task {
+      _ = await first.next()
+    }
     consumer.cancel()
     await consumer.value
 
-    await feed.send(apple)
-    try await expectNext(&remaining, apple)
+    await feed.send(rebound)
+    try await expectNext(&remaining, rebound)
     #expect(await feed.subscriptionCount == 1)
+
+    // Upstream disconnects only after both removals have been processed.
+    let lastConsumer = Task {
+      _ = await remaining.next()
+    }
+    lastConsumer.cancel()
+    await lastConsumer.value
+    await expectEvent(.unsubscribed("AAPL"))
   }
 
   @Test func lastCancellationDisconnectsAndAllowsResubscription() async throws {
