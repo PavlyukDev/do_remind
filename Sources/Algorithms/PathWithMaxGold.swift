@@ -20,16 +20,17 @@ class PathwithMaximumGold {
     func search(_ row: Int, _ col: Int) -> Int {
       guard row >= 0, row < rows,
             col >= 0, col < cols else { return 0 }
-
+      guard !visited[row][col] else { return 0 }
       guard grid[row][col] != 0 else { return 0 }
 
+      defer { visited[row][col] = false }
       visited[row][col] = true
 
       return max(
         search(row + 1, col),
         search(row, col - 1),
         search(row - 1, col),
-        search(row, col - 1),
+        search(row, col + 1),
       ) + grid[row][col]
     }
 
