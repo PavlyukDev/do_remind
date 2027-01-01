@@ -1,91 +1,48 @@
 # do_remind
 
-A personal iOS engineering lab: rediscovering Swift and iOS, one experiment at a time.
-
-The goal is to refresh existing knowledge, explore modern APIs, validate assumptions through practical experiments, and record discoveries for future reference.
+A personal Swift and iOS engineering lab for refreshing existing knowledge,
+exploring modern APIs, and recording what the experiments reveal.
 
 ## Getting started
 
-Requires macOS 14+ and Swift 6.2 or later. Open [Package.swift](Package.swift) in Xcode to browse the package, or run these commands from the repository root.
+The root [Swift package](Package.swift) requires Swift 6.2 or later and supports
+macOS 14+ and iOS 26+. Open `Package.swift` in Xcode to browse the package, or run
+these commands from the repository root.
 
 ```sh
-swift run concurrency async
 swift test
+swift run concurrency async
 ```
 
-## Practice areas
+Use `swift test --filter <name>` to run a specific package test or suite. See the
+[concurrency experiment guide](Sources/Concurrency/README.md) for all commands.
 
-| Area | What to explore |
+## Repository structure
+
+| Path | Contents |
 | --- | --- |
-| [Algorithms](Sources/Algorithms/README.md) | Arrays, trees, graph traversal, and dynamic programming |
-| [Concurrency](Sources/Concurrency/README.md) | GCD, task groups, actor isolation, async sequences, and the cooperative executor |
-| [Design tasks](Sources/DesignTasks) | LRU cache, circuit breaker, token refresh, currency conversion, and tic-tac-toe |
-| [SwiftUI](#swiftui-practice) | Interactive Xcode previews for standalone views |
+| [Sources/Algorithms](Sources/Algorithms) | Algorithm exercises and [notes](Sources/Algorithms/README.md) on arrays, trees, graphs, heaps, and dynamic programming |
+| [Sources/Concurrency](Sources/Concurrency) | The `concurrency` executable, with experiments on GCD, task groups, actor isolation, async sequences, and the cooperative executor |
+| [Sources/DesignTasks](Sources/DesignTasks) | Design exercises including caches, a circuit breaker, token refresh, and a notification client |
+| [Sources/SwiftUI/Views](Sources/SwiftUI/Views) | Standalone views and previews in the `SwiftUIExamples` target |
+| [Tests/AlgorithmsTests](Tests/AlgorithmsTests) | Swift package tests for the algorithm exercises |
+| [Tests/DesignTasksTests](Tests/DesignTasksTests) | Swift package tests for the design exercises |
+| [Examples/AlertsApp](Examples/AlertsApp) | A separate Xcode project with app source and simulator tests |
 
-## SwiftUI practice
+## SwiftUI previews
 
 Open `Package.swift` in Xcode and select the `SwiftUIExamples` scheme. Choose an
-**iPhone simulator** running iOS 26 or later for an iOS preview, or **My Mac** for
-a macOS preview. Open [](Sources/SwiftUI/AlertView.swift)a file with a #Preview, choose
-**Editor > Canvas**, and click **Resume** if prompted.
+iPhone simulator running iOS 26 or later for an iOS preview, or **My Mac** for a
+macOS preview. Open a file with a `#Preview`, such as
+[AlertView.swift](Sources/SwiftUI/Views/AlertView.swift), choose **Editor > Canvas**,
+and click **Resume** if prompted.
 
-Add new examples in `Sources/SwiftUI`, with a `#Preview` in each view file.
+Add new view examples under `Sources/SwiftUI` and include a `#Preview` in each
+example.
 
-## Structure
+## AlertsApp
 
-```text
-do_remind/
-├── .gitignore
-├── LICENSE
-├── Package.swift
-├── README.md
-├── Sources/
-│   ├── Algorithms/
-│   │   ├── 3sum.md
-│   │   ├── ArraysAndHashMap.swift
-│   │   ├── BinaryTreesAndRecursion.swift
-│   │   ├── DecodeString.swift
-│   │   ├── DynamicProgramming.swift
-│   │   ├── InstantRunoffVoting.swift
-│   │   ├── Intervals.swift
-│   │   ├── Matrix.swift
-│   │   ├── Provinces.swift
-│   │   ├── README.md
-│   │   ├── StackPointersBinarySearch.swift
-│   │   ├── bfs.md
-│   │   ├── coin-change.md
-│   │   └── dfs.md
-│   ├── Concurrency/
-│   │   ├── ActorExecutionOrdering.md
-│   │   ├── ActorIsolation.swift
-│   │   ├── AsyncWriter.swift
-│   │   ├── CooperativePool.swift
-│   │   ├── GCD.swift
-│   │   ├── README.md
-│   │   ├── TaskGroups.swift
-│   │   ├── Tasks.swift
-│   │   ├── Utills.swift
-│   │   └── main.swift
-│   ├── DesignTasks/
-│   │   ├── CircuitBreaker.swift
-│   │   ├── CurrencyConverter.swift
-│   │   ├── LRUCache.swift
-│   │   ├── TicTacToe.swift
-│   │   └── TokenManager.swift
-│   └── SwiftUI/
-│       └── AlertView.swift
-└── Tests/
-    ├── AlgorithmsTests/
-    │   ├── CoinChangeTests.swift
-    │   ├── DecodeStringTests.swift
-    │   ├── InstantRunoffVotingTests.swift
-    │   ├── ProvincesTests.swift
-    │   └── StackPointersBinarySearchTests.swift
-    └── DesignTasksTests/
-        ├── CircuitBreakerTests.swift
-        ├── CurrencyConverterTests.swift
-        ├── LRUCacheTests.swift
-        ├── TicTacToeTests.swift
-        └── TokenManagerTests.swift
-```
-
+Open [AlertsApp.xcodeproj](Examples/AlertsApp/AlertsApp.xcodeproj) in Xcode and
+select the `AlertsApp` scheme and an iOS simulator running iOS 27.2 or later. Use
+**Product > Run** to launch the app and **Product > Test** to run
+[AlertsAppTests](Examples/AlertsApp/AlertsAppTests).
